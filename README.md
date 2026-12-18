@@ -84,11 +84,11 @@ Run notebooks 01–06 in order. Notebooks 03–06 create the following predictio
 
 Download these four files and place them in artifacts/kaggle/ at the project root. They must come from the same deterministic sample and holdout split. The exporter checks the row counts, treatment labels and outcomes and stops if the artifacts are misaligned.
 
-From the project root, run the prediction exporter with Python's module runner, then open notebook 07 and execute all cells. It creates model-comparison, decile, Qini-curve and business-scenario outputs in reports/. These files are ignored or treated as generated outputs; retain selected final figures/tables in reports/ if you want to publish them.
+From the project root, run: python -m src.export_predictions. Then open notebook 07 and execute all cells. It creates model-comparison, decile, Qini-curve and business-scenario outputs in reports/. These files are generated outputs; retain selected final figures/tables in reports/ if you want to publish them.
 
-Run the dashboard with Streamlit from the project root. Upload data/model_predictions.parquet if it is not already available locally. The dashboard analyzes existing holdout scores; it does not create predictions from raw customer features.
+Run the dashboard from the project root with: streamlit run streamlit_app/app.py. Upload data/model_predictions.parquet if it is not already available locally. The dashboard analyzes existing holdout scores; it does not create predictions from raw customer features.
 
-Run the test suite with pytest from the project root.
+Run the smoke tests from the project root with: pytest -q.
 
 ## 6. How evaluation works
 
