@@ -1,0 +1,17 @@
+# Paths are relative to the repository root unless absolute paths are supplied.
+prediction_dir: data/predictions
+output_dir: reports/generated
+validation_fraction: 0.5
+random_state: 42
+bootstrap_samples: 100
+confidence_level: 0.95
+top_fractions: [0.1, 0.2]
+curve_points: 1000
+save_combined_predictions: true
+
+business:
+  # Leave null to report incremental outcomes without inventing monetary ROI.
+  cost_per_target: null
+  value_per_incremental_conversion: null
+  currency: USD
+  budget: null

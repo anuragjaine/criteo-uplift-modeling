@@ -1,0 +1,3 @@
+# Core dependencies plus the original model-training stack.
+# Training is not required to evaluate existing prediction artifacts.
+-e .[training]

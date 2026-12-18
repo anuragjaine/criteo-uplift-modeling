@@ -269,3 +269,11 @@ Thumbs.db
 # Reports (keep figures, ignore drafts)
 reports/drafts/
 *.log
+
+# Local prediction artifacts, archives, and generated evaluation outputs
+data/predictions/
+data/processed/
+data/demo/
+reports/generated/
+reports/demo/
+*.zip

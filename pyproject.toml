@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "criteo-uplift"
+version = "0.2.0"
+description = "Reproducible evaluation and targeting-policy analysis for Criteo uplift models"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Anurag Jain"}]
+dependencies = [
+    "numpy>=1.26,<3",
+    "pandas>=2.1,<4",
+    "pyarrow>=14",
+    "scikit-learn>=1.3,<2",
+    "scikit-uplift>=0.5.1,<0.8",
+    "matplotlib>=3.7,<4",
+    "PyYAML>=6,<7",
+    "streamlit>=1.68,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<10",
+    "ruff>=0.6",
+    "nbformat>=5.9",
+]
+training = [
+    "xgboost>=2,<4",
+    "lightgbm>=4,<5",
+    "causalml>=0.14,<0.16",
+    "econml>=0.14,<0.16",
+    "dowhy>=0.11,<0.13",
+    "torch>=2.1",
+    "torchvision>=0.16",
+    "jupyter>=1.0",
+    "ipykernel>=6.27",
+]
+
+[project.scripts]
+criteo-evaluate = "criteo_uplift.cli:main"
+criteo-demo = "criteo_uplift.demo:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["criteo_uplift*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = [
+    "ignore:.*Streamlit.*",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"streamlit_app/app.py" = ["E402"]
+"notebooks/*" = ["E402"]
