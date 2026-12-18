@@ -47,7 +47,7 @@ def test_business_scenario_returns_explicit_assumption_outputs():
         contribution_margin_per_conversion=100,
         average_ad_cost_per_targeted_user=0.01,
     )
-    assert result["users_targeted"] > 0
+    assert result["n_targeted"] > 0
     assert "estimated_net_incremental_profit" in result
     assert "estimated_roi" in result
     assert "Criteo" not in result["interpretation"]
