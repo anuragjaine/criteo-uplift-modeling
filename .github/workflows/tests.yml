@@ -17,4 +17,4 @@ jobs:
       - name: Install lightweight test dependencies
         run: python -m pip install --upgrade pip numpy pandas pytest
       - name: Run evaluation smoke tests
-        run: pytest -q
+        run: python -m pytest -q
