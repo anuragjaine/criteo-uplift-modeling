@@ -1,193 +1,138 @@
-# 🎯 Industrial-Scale Uplift Modeling for Ad Spend Optimization
+# Criteo Uplift Modeling: Causal ML for Advertising Incrementality
 
-> **Causal inference applied to Criteo's 13.9M user production dataset to identify "persuadable" customers and optimize digital advertising ROI.**
+An end-to-end portfolio project that compares conventional conversion prediction with causal machine-learning methods for ranking users by the incremental impact of advertising eligibility.
 
-[![Python](https://img.shields.io/badge/Python-3.10-blue.svg)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.1-red.svg)](https://pytorch.org/)
-[![EconML](https://img.shields.io/badge/EconML-Microsoft-purple.svg)](https://econml.azurewebsites.net/)
-[![CausalML](https://img.shields.io/badge/CausalML-Uber-black.svg)](https://github.com/uber/causalml)
-[![Status](https://img.shields.io/badge/Status-In%20Progress-orange.svg)]()
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+**Project owner:** Anurag Jain · M.Sc. Economics, IGIDR
 
-> ⚠️ **Project Status:** Active development. See Progress Tracker below.
+**Repository status:** Core modelling notebooks exist. The held-out evaluation notebook, reusable evaluation utilities, prediction export, and Streamlit results dashboard are included on the portfolio-ready branch. The final evaluation notebook still needs to be run on the exported model predictions before empirical leaderboard values or business results can be reported.
 
----
+## 1. Business question
 
-## 📌 Project Overview
+A conversion-propensity model answers: “Who is likely to convert?” An uplift model asks: “For whom does advertising eligibility change the probability of conversion?”
 
-Standard machine learning predicts **who will convert** — but this targets customers who would have converted *anyway*, wasting ad spend. 
+These are different questions. A customer with a high natural conversion probability may convert without an ad; a customer with a lower baseline probability may be more responsive to advertising. The project compares standard predictive ranking against heterogeneous treatment-effect ranking.
 
-This project applies **Causal Machine Learning** to answer the more valuable question:
+## 2. Dataset and estimand
 
-> **"Which users convert BECAUSE of the ad?"**
+The project uses the Criteo Uplift Prediction Dataset v2.1. The official Criteo description reports 13,979,592 rows, 12 anonymized numerical features, a treatment-assignment share of approximately 85%, and an average conversion rate of approximately 0.292%.
 
-By identifying the **persuadable segment** and detecting **"do-not-disturb"** users (where ads may *reduce* conversion), this system aims to deliver smarter ad budget allocation through rigorous causal inference rather than naive correlational predictions.
+Field interpretation is important:
 
----
+- f0–f11: anonymized customer features.
+- treatment: whether the advertiser was allowed to participate in the real-time-bidding auction for a user (1) or the user was assigned to control (0).
+- exposure: whether the advertiser actually won the auction and showed an ad.
+- conversion and visit: binary outcomes.
 
-## 🎯 Business Problem
+The primary estimand in this repository is the **intent-to-treat (ITT) effect of auction eligibility**, so treatment is the assignment variable. Exposure is not substituted for treatment: actual exposure occurs after assignment and is affected by auction outcomes. Estimating the effect of actual exposure would require a separate design and assumptions.
 
-Digital advertisers waste billions targeting customers who fall into four behavioral categories:
+The file combines several incrementality tests and does not provide campaign identifiers or campaign-specific assignment probabilities. The evaluation code therefore uses the pooled treatment share as an approximation for inverse-propensity weighting. This is a benchmark analysis, not a campaign-specific causal estimate.
 
-|  | **Convert WITH Ad** | **Don't Convert WITH Ad** |
-|---|:---:|:---:|
-| **Convert WITHOUT Ad** | ✅ Sure Things *(wasted spend)* | ⚠️ Do-Not-Disturb *(harmful)* |
-| **Don't Convert WITHOUT Ad** | 🎯 **Persuadables** *(TARGET)* | ❌ Lost Causes *(skip)* |
+Dataset source and terms: Criteo AI Lab, Criteo Uplift Prediction Dataset — https://ailab.criteo.com/criteo-uplift-prediction-dataset/. The dataset is provided under CC BY-NC-SA 4.0. The repository's MIT licence applies to original code only; it does not relicense the Criteo data.
 
-This project **identifies each segment** using causal inference techniques and recommends optimal targeting strategies.
+## 3. Methods implemented
 
----
+| Stage | Methods / work |
+|---|---|
+| Data preparation | Chunked loading, stratified sampling, numeric downcasting, Parquet |
+| Exploratory analysis | Feature distributions, assignment balance, rare-outcome analysis |
+| Predictive benchmark | XGBoost conversion classifier |
+| Causal meta-learners | S-Learner, T-Learner, X-Learner, R-Learner |
+| Econometric / causal ML | Causal Forest, Linear DML, Causal Forest DML |
+| Deep learning | DragonNet-style neural network with outcome and propensity heads |
+| Evaluation | AUUC, Qini coefficient, cumulative gain, uplift at 10% / 20%, decile analysis |
+| Business translation | Scenario-based incremental conversions, media cost, contribution, net profit and ROI |
+| Interface | Streamlit dashboard for reviewing held-out model scores and scenario assumptions |
 
-## 📊 Dataset
+The baseline conversion-propensity score is included as a **non-causal ranking benchmark**; it is not described as a predicted treatment effect.
 
-- **Source:** [Criteo AI Lab Uplift Modeling Dataset v2.1](https://ailab.criteo.com/criteo-uplift-prediction-dataset/)
-- **Size:** 13.9M users × 12 anonymized features
-- **Treatment:** Binary (ad exposed vs. control group)
-- **Outcomes:** `visit`, `conversion`
-- **Conversion Rate:** ~0.23% (rare event problem)
-- **Treatment Imbalance:** ~85% treated, ~15% control
+## 4. Repository structure
 
----
+- notebooks/01-data-exploration-and-sampling.ipynb — data access and sample construction.
+- notebooks/02-eda-and-visualization.ipynb — exploratory analysis.
+- notebooks/03-baseline-correlational-ml.ipynb — predictive baseline.
+- notebooks/04-uplift-meta-learners.ipynb — S/T/X/R meta-learners.
+- notebooks/05-causal-forests-and-dml.ipynb — EconML methods.
+- notebooks/06-deep-learning-dragonnet.ipynb — neural causal model.
+- notebooks/07-evaluation-and-business-impact.ipynb — common held-out comparison and scenario economics.
+- src/evaluation.py — Qini, AUUC, uplift-at-k and decile utilities.
+- src/business.py — transparent policy-economics calculation.
+- src/export_predictions.py — alignment-checked combination of notebook prediction artifacts.
+- streamlit_app/app.py — interactive results dashboard.
+- tests/test_evaluation.py — smoke tests for core evaluation functions.
+- docs/methodology.md — estimand, metrics, assumptions and limitations.
 
-## 🛠️ Planned Methodology
+Large datasets, prediction files and trained model binaries are intentionally excluded from Git. See .gitignore.
 
-### Phase 1: Data Engineering
-- Stratified sampling of 13.9M users → memory-efficient subset
-- Memory optimization via Parquet format + numerical downcasting
-- Preservation of treatment-outcome distributions
+## 5. Reproducing the analysis
 
-### Phase 2: Baseline Analysis
-- Naive correlational ML (XGBoost classifier)
-- Demonstration of why standard ML fails for causal targeting
+### Environment
 
-### Phase 3: Meta-Learners (CausalML library)
-- S-Learner (Single Model with treatment as feature)
-- T-Learner (Two separate outcome models)
-- X-Learner (Robust to treatment imbalance)
-- R-Learner (Robust to model misspecification)
+Use Python 3.10 where possible. Create a virtual environment, then install requirements from the repository root. The causal-ML stack can be sensitive to platform and dependency versions; use a clean environment and consult the package documentation if a solver reports conflicts. For GPU training, install the PyTorch build that matches the available CUDA runtime.
 
-### Phase 4: Modern Causal ML (EconML library)
-- Double Machine Learning (DML)
-- Causal Forests with confidence intervals
-- Heterogeneous treatment effect estimation
+### Data
 
-### Phase 5: Deep Learning Approach (PyTorch)
-- DragonNet architecture for treatment effect estimation
-- Custom loss function combining outcome + propensity prediction
+Download the Criteo Uplift v2.1 data from the official Criteo AI Lab page. Do not commit the dataset to this repository. The original Kaggle notebooks currently expect the dataset in the Kaggle input directory at the path documented in each notebook. Update DATA_PATH if your Kaggle dataset mount differs.
 
-### Phase 6: Specialized Evaluation
-- Qini Coefficient & Qini Curves
-- AUUC (Area Under Uplift Curve)
-- Decile Analysis & Profit/ROI Curves
-- Comparative analysis across all methods
+### Run the modelling notebooks
 
-### Phase 7: Business Strategy & Deployment
-- Customer segment-based targeting strategy
-- ROI projections under different policies
-- Interactive Streamlit dashboard for real-time uplift scoring
+Run notebooks 01–06 in order. Notebooks 03–06 create the following prediction artifacts in the Kaggle working directory:
 
----
+- baseline_predictions.parquet
+- meta_learner_predictions.parquet
+- econml_predictions.parquet
+- dragonnet_predictions.parquet
 
-## 📁 Repository Structure
+Download these four files and place them in artifacts/kaggle/ at the project root. They must come from the same deterministic sample and holdout split. The exporter checks the row counts, treatment labels and outcomes and stops if the artifacts are misaligned.
 
-criteo-uplift-modeling/
-├── notebooks/ # Jupyter notebooks (Kaggle-developed)
-│ ├── 01-data-exploration-and-sampling.ipynb
-│ ├── 02-eda-and-visualization.ipynb
-│ ├── 03-baseline-correlational-ml.ipynb
-│ ├── 04-uplift-meta-learners.ipynb
-│ ├── 05-causal-forests-and-dml.ipynb
-│ ├── 06-deep-learning-dragonnet.ipynb
-│ ├── 07-evaluation-qini-auuc.ipynb
-│ └── 08-business-strategy-and-roi.ipynb
-│
-├── src/ # Reusable Python modules
-│ ├── data_loader.py # Data loading & sampling utilities
-│ ├── models.py # Model implementations
-│ ├── evaluation.py # Causal evaluation metrics
-│ └── business.py # ROI & strategy calculations
-│
-├── streamlit_app/ # Interactive deployment
-│ └── app.py # Live targeting recommendation engine
-│
-├── models/ # Trained model artifacts
-├── reports/ # Analysis reports & figures
-├── docs/ # Documentation & methodology notes
-│
-├── requirements.txt # Python dependencies
-├── LICENSE # MIT License
-└── README.md # You are here
+From the project root, run the prediction exporter with Python's module runner, then open notebook 07 and execute all cells. It creates model-comparison, decile, Qini-curve and business-scenario outputs in reports/. These files are ignored or treated as generated outputs; retain selected final figures/tables in reports/ if you want to publish them.
 
+Run the dashboard with Streamlit from the project root. Upload data/model_predictions.parquet if it is not already available locally. The dashboard analyzes existing holdout scores; it does not create predictions from raw customer features.
 
----
+Run the test suite with pytest from the project root.
 
-## 📈 Project Progress
+## 6. How evaluation works
 
-| Phase | Status | Notebook |
-|-------|--------|----------|
-| 1. Data Sampling & Preparation | ✅ Complete | `01-data-exploration-and-sampling` |
-| 2. Exploratory Data Analysis | 🔄 In Progress | `02-eda-and-visualization` |
-| 3. Baseline Correlational ML | ⏳ Planned | `03-baseline-correlational-ml` |
-| 4. Uplift Meta-Learners | ⏳ Planned | `04-uplift-meta-learners` |
-| 5. Causal Forests & DML | ⏳ Planned | `05-causal-forests-and-dml` |
-| 6. Deep Learning (DragonNet) | ⏳ Planned | `06-deep-learning-dragonnet` |
-| 7. Evaluation (Qini, AUUC) | ⏳ Planned | `07-evaluation-qini-auuc` |
-| 8. Business Strategy & Deployment | ⏳ Planned | `08-business-strategy-and-roi` |
+For a score-ranked population, the Qini implementation uses the inverse-propensity-weighted incremental outcome:
 
-**Legend:** ✅ Complete | 🔄 In Progress | ⏳ Planned
+g_i = Y_i × [T_i / p − (1 − T_i) / (1 − p)]
 
----
+where p is the pooled treatment-assignment share. Cumulative gains are calculated after ranking users from highest to lowest score. AUUC is the area under that gain curve. The Qini coefficient is the area between the model curve and a random-targeting line.
 
-## 💻 Tech Stack
+Uplift at k% reports the observed conversion-rate difference between assigned treatment and control among the top-ranked k% of the held-out sample. The reported normal-approximation confidence interval quantifies sampling uncertainty in that selected subgroup; it is not an individual treatment-effect confidence interval.
 
-**Languages:** Python  
-**ML Frameworks:** Scikit-learn, XGBoost, PyTorch  
-**Causal Inference:** EconML, CausalML, DoWhy  
-**Data Processing:** Pandas, NumPy, PyArrow  
-**Visualization:** Matplotlib, Seaborn, Plotly  
-**Deployment:** Streamlit  
-**Compute:** Kaggle Notebooks (P100 GPU)
+Because conversion is rare, subgroup estimates can be noisy. Always inspect treated/control counts and uncertainty, not only point estimates. Qini values are not directly comparable across different evaluation samples or incompatible definitions.
 
----
+## 7. Business-impact assumptions
 
-## 🎓 Skills Demonstrated
+Criteo does not provide contribution margin per conversion or the advertiser's media cost in this dataset. The business calculator therefore asks the analyst to supply:
 
-- **Large-scale data engineering** — handling 13.9M-row dataset with memory constraints
-- **Causal inference** — distinguishing correlation from causation
-- **Modern Causal ML** — Meta-Learners, DML, Causal Forests
-- **Deep learning** — custom neural architectures for treatment effects
-- **Specialized evaluation** — uplift-specific metrics (Qini, AUUC)
-- **Business translation** — converting ML outputs into ROI strategy
-- **End-to-end deployment** — from notebook to live web application
+- contribution margin per incremental conversion;
+- average media cost per selected / eligible user;
+- fraction of the population selected for targeting.
 
----
+Incremental conversions are estimated from the randomized treatment-control gap in the selected subgroup. Net contribution and ROI are scenario outputs under those monetary assumptions, not realized Criteo revenue or proven campaign ROI. Replace the illustrative values with business data and validate any targeting policy in a fresh randomized test before operational use.
 
-## 📖 Key References
+## 8. Important limitations and quality checks
 
-1. Diemert, E., Betlei, A., Renaudin, C., & Amini, M. (2018). *A Large Scale Benchmark for Uplift Modeling*. AdKDD Workshop, KDD.
-2. Künzel, S. R., Sekhon, J. S., Bickel, P. J., & Yu, B. (2019). *Metalearners for estimating heterogeneous treatment effects using machine learning*. PNAS, 116(10), 4156-4165.
-3. Athey, S., Tibshirani, J., & Wager, S. (2019). *Generalized Random Forests*. Annals of Statistics, 47(2), 1148-1178.
-4. Shi, C., Blei, D. M., & Veitch, V. (2019). *Adapting Neural Networks for the Estimation of Treatment Effects*. NeurIPS.
+1. **Pooled experiments:** no campaign identifiers or campaign-specific randomization probabilities are supplied. The pooled assignment rate is an approximation for weighting.
+2. **Treatment versus exposure:** the primary analysis estimates eligibility (ITT), not the treatment-on-the-treated effect of actual ad exposure.
+3. **Anonymized features:** f0–f11 have no interpretable business labels; feature-level recommendations should not be given semantic names.
+4. **Rare conversion outcome:** a conversion rate around 0.292% makes subgroup lifts imprecise. Report counts and confidence intervals.
+5. **CATE is not observed per person:** individual potential outcomes are never jointly observed. Uplift scores are model estimates, not known customer truths.
+6. **Model selection:** choosing the best model on the same holdout used for reporting introduces selection optimism. Treat notebook 07 as model development/evaluation; use a second untouched holdout or prospective randomized campaign for final confirmation.
+7. **Segmentation labels:** “persuadable” or “do-not-disturb” are hypotheses implied by model scores, not directly observed customer types. Do not claim a segment is truly harmed by ads without reliable uncertainty-aware validation.
+8. **Reproducibility:** the Kaggle notebooks save outputs in Kaggle's working directory. The export process is explicit because model binaries and prediction artifacts are not stored in Git.
 
----
+## 9. References
 
-## 👤 Author
+1. Diemert, E., Betlei, A., Renaudin, C., & Amini, M. (2018). “A Large Scale Benchmark for Uplift Modeling.” AdKDD Workshop, KDD. Dataset page: https://ailab.criteo.com/criteo-uplift-prediction-dataset/
+2. Künzel, S. R., Sekhon, J. S., Bickel, P. J., & Yu, B. (2019). “Metalearners for estimating heterogeneous treatment effects using machine learning.” PNAS, 116(10), 4156–4165.
+3. Athey, S., Tibshirani, J., & Wager, S. (2019). “Generalized Random Forests.” Annals of Statistics, 47(2), 1148–1178.
+4. Chernozhukov, V., et al. (2018). “Double/debiased machine learning for treatment and structural parameters.” The Econometrics Journal, 21(1), C1–C68.
+5. Shi, C., Blei, D. M., & Veitch, V. (2019). “Adapting Neural Networks for the Estimation of Treatment Effects.” NeurIPS.
 
-**Anurag Jain**  
-M.Sc. Economics, Indira Gandhi Institute of Development Research (IGIDR), Mumbai
+## Author
 
-- 📧 Email: 25msceco021@igidr.ac.in
-- 💼 LinkedIn: [Anurag Jain](https://www.linkedin.com/in/anurag-jain-6b831b255/)
-- 📊 Kaggle: [LINK](https://www.kaggle.com/anuragjaine)
-- 📁 GitHub: [LINK](https://github.com/anuragjaine)
+**Anurag Jain** — M.Sc. Economics, Indira Gandhi Institute of Development Research (IGIDR), Mumbai.
 
----
-
-## 📜 License
-
-This project is licensed under the MIT License — see the LICENSE file for details.
-
----
-
-⭐ **If you find this project interesting, please star the repository!**  
-🔔 **Watch this repo for updates as the project progresses.**
+GitHub: https://github.com/anuragjaine
