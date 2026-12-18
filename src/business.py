@@ -53,7 +53,7 @@ def estimate_policy_economics(
         "estimated_media_cost": float(media_cost),
         "estimated_net_incremental_profit": float(net_profit),
         "estimated_roi": float(roi) if np.isfinite(roi) else np.nan,
-        "break_even_ad_cost_per_targeted_user": float(uplift["uplift"] * margin),
+        "break_even_ad_cost_per_targeted_user": max(0.0, float(uplift["uplift"] * margin)),
         "is_profitable_under_assumptions": bool(net_profit > 0),
         "interpretation": (
             "Scenario estimate on the held-out experimental sample; not a "
