@@ -2,6 +2,8 @@
 
 The sandbox could not download the release archives, so no real Criteo metrics are stored in this checkout. The code is ready to run where the original artifacts already exist.
 
+**Prerequisite:** use Python 3.11 or newer. Current Streamlit dependencies do not support Python 3.10.
+
 ## Required input files
 
 Place these four files in one directory:

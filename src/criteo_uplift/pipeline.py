@@ -6,7 +6,7 @@ import json
 import platform
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any
@@ -290,7 +290,7 @@ def run_evaluation(config: EvaluationConfig) -> EvaluationResult:
     metadata = {
         "status": "exploratory_existing_holdout",
         "warning": EXPLORATORY_WARNING,
-        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "created_utc": datetime.now(UTC).isoformat(),
         "rows_total": bundle.row_count,
         "rows_validation": len(validation),
         "rows_evaluation": len(evaluation),
@@ -387,7 +387,7 @@ def run_business_analysis(
     metadata = {
         "status": "exploratory_policy_simulation",
         "warning": EXPLORATORY_WARNING,
-        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "created_utc": datetime.now(UTC).isoformat(),
         "model": selected_model,
         "rows_evaluation": len(data),
         "business": config.business.to_dict(),

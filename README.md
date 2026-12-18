@@ -2,7 +2,7 @@
 
 **Causal machine learning experiments for incremental advertising impact, now with a reproducible evaluation and targeting-policy pipeline.**
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-experimental-red.svg)](https://pytorch.org/)
 [![EconML](https://img.shields.io/badge/EconML-experimental-purple.svg)](https://econml.azurewebsites.net/)
 [![CausalML](https://img.shields.io/badge/CausalML-experimental-black.svg)](https://github.com/uber/causalml)
@@ -38,6 +38,8 @@ The original analysis uses Criteo's anonymized uplift dataset and a saved sample
 ## Quickstart
 
 ### 1. Install and test
+
+Use **Python 3.11 or newer**; current Streamlit releases do not support Python 3.10.
 
 ```bash
 python -m venv .venv
