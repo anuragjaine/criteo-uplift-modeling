@@ -134,6 +134,13 @@ def run_evaluation(config: EvaluationConfig) -> EvaluationResult:
     combined["random"] = np.nan
     combined.loc[validation.index, "random"] = validation["random"]
     combined.loc[evaluation.index, "random"] = evaluation["random"]
+
+    # Ranking uses a stable sort, so row order within tied scores affects top-k
+    # counts and decile membership. Preserve the exact split order in the saved
+    # artifact so read-back evaluation, Notebook 08, and Streamlit reproduce the
+    # same results instead of silently using the original source-file order.
+    split_order = np.concatenate([validation.index.to_numpy(), evaluation.index.to_numpy()])
+    combined = combined.loc[split_order].copy()
     score_columns = (*bundle.score_columns, "random")
 
     validation_metrics, validation_curves = evaluate_split(
@@ -294,6 +301,11 @@ def run_evaluation(config: EvaluationConfig) -> EvaluationResult:
         "rows_total": bundle.row_count,
         "rows_validation": len(validation),
         "rows_evaluation": len(evaluation),
+        "combined_row_order": (
+            "Validation split order followed by evaluation split order; preserve this "
+            "order when reading the Parquet because stable ranking makes tied-score "
+            "top-k and decile membership row-order dependent."
+        ),
         "selected_model": selected_model,
         "selection_rule": "Maximum validation Qini; ties broken by AUUC then model name",
         "config": config.to_dict(),

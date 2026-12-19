@@ -1,6 +1,6 @@
 # Run the real evaluation on Kaggle
 
-The sandbox could not download the release archives, so no real Criteo metrics are stored in this checkout. The code is ready to run where the original artifacts already exist.
+The original release archives could not be downloaded directly by the sandbox. A corrected four-file set was subsequently retrieved through Google Drive and completed an exploratory local evaluation; generated outputs remain Git-ignored. Use this runbook to reproduce the analysis where the original artifacts already exist.
 
 **Prerequisite:** use Python 3.11 or newer. Current Streamlit dependencies do not support Python 3.10.
 
@@ -16,6 +16,8 @@ Place these four files in one directory:
 | `dragonnet_predictions.parquet` | `dn_uplift`, `treatment`, `conversion` |
 
 Optional EconML interval and DragonNet propensity columns are retained when present.
+
+**Baseline correction:** do not use the original misaligned `results.zip` baseline. Use the corrected baseline from `results (4).zip`, generated with the same index-based split as Notebooks 04–06. The corrected file matched all three other artifacts row by row; its train/test indices are included for audit. Any future baseline must be retrained on the shared training indices rather than merely reordered or scored with the old model.
 
 ## Option A: continue an existing Kaggle kernel
 

@@ -276,4 +276,5 @@ data/processed/
 data/demo/
 reports/generated/
 reports/demo/
+google_drive/
 *.zip

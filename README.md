@@ -6,10 +6,10 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-experimental-red.svg)](https://pytorch.org/)
 [![EconML](https://img.shields.io/badge/EconML-experimental-purple.svg)](https://econml.azurewebsites.net/)
 [![CausalML](https://img.shields.io/badge/CausalML-experimental-black.svg)](https://github.com/uber/causalml)
-[![Status](https://img.shields.io/badge/Status-Real--data%20evaluation%20pending-orange.svg)]()
+[![Status](https://img.shields.io/badge/Status-Exploratory%20real--data%20run-yellow.svg)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-> **Current status:** notebooks 01–06 contain original modeling experiments. The new evaluation package, Notebooks 07–08, tests, and Streamlit policy simulator are implemented and synthetic-tested. **Real Criteo evaluation metrics are not stored in this checkout** because the supplied release archives could not be downloaded in the sandbox. Run `docs/kaggle-runbook.md` to generate them from the original artifacts.
+> **Current status:** notebooks 01–06 contain original modeling experiments. A corrected four-file artifact set has passed row-alignment validation and completed an **exploratory real-data run on 629,082 rows**. The evaluation package, Notebooks 07–08, tests, and Streamlit policy simulator are implemented. Generated outputs are in the Git-ignored `reports/generated/` directory. Monetary ROI awaits real business assumptions, and confirmatory validation on a fresh holdout remains pending.
 
 ## Project question
 
@@ -24,16 +24,37 @@ The original analysis uses Criteo's anonymized uplift dataset and a saved sample
 | Component | Status |
 |---|---|
 | Original EDA, XGBoost baseline, meta-learners, EconML models, DragonNet notebooks | Experimental outputs in notebooks 01–06 |
-| Four-file schema and row-alignment validation | Implemented and tested |
+| Four-file schema and row-alignment validation | Implemented and verified on the corrected 629,082-row artifact set |
 | Validation/final holdout split and validation-based model selection | Implemented and tested |
 | Qini, normalized AUUC, raw areas, uplift@10%/20%, deciles | Implemented; cross-checked against `scikit-uplift` |
-| Selected-model row-bootstrap intervals | Implemented and tested |
+| Selected-model row-bootstrap intervals | Implemented; 100/100 real-data replicates succeeded |
 | Optional cost/value/budget policy simulation | Implemented and tested; no assumptions are invented |
-| Notebook 07 evaluation and Notebook 08 business scenarios | Implemented; no saved real-data outputs yet |
+| Notebook 07 evaluation and Notebook 08 business scenarios | Implemented; exploratory real-data outputs generated locally |
 | Reusable `src/criteo_uplift` package, CLI, configuration, file hashes | Implemented |
-| Streamlit targeting-policy dashboard | Implemented; includes a clearly labeled synthetic demo |
-| Real Criteo Qini/AUUC/ROI results | **Pending a successful run with the original artifacts** |
+| Streamlit targeting-policy dashboard | Implemented; synthetic demo and real generated-file rendering verified |
+| Real Criteo Qini/AUUC/uplift results | **Exploratory run complete**; see the latest local results below |
+| Real monetary ROI | **Pending** cost, conversion value, currency, and optional budget |
 | Live scoring of new users in Streamlit | Not implemented; the app evaluates saved holdout predictions |
+
+## Latest local real-data run
+
+The corrected baseline from `results (4).zip` matches the meta-learner, EconML, and DragonNet files exactly on treatment and outcome at every row. The train/test indices are unique, disjoint, and cover all 2,096,938 sampled rows. The rejected original baseline is preserved separately and was not used.
+
+- **Rows:** 629,082 total; 314,541 validation and 314,541 final evaluation.
+- **Selection:** maximum validation Qini, then AUUC and model name.
+- **Selected score:** `xgboost_classifier`. This is a correlational conversion-probability ranking, not a causal uplift estimate.
+- **Uncertainty:** 100 row-bootstrap replicates on the final partition; all succeeded.
+
+| Final-partition metric | Estimate | 95% row-bootstrap interval |
+|---|---:|---:|
+| Normalized Qini | 0.173545 | [0.090548, 0.265196] |
+| Normalized AUUC | 0.005644 | [0.003026, 0.008361] |
+| Uplift at top 10% | +0.7669 pp | [+0.2530, +1.2169] pp |
+| Uplift at top 20% | +0.4756 pp | [+0.2505, +0.6915] pp |
+
+The corresponding estimated incremental conversions are **241.23** at top 10% and **299.21** at top 20%. These are observed holdout policy estimates, not realized campaign results. Full tables, curves, deciles, input hashes, and intervals are in `reports/generated/summary.md` and `reports/generated/selected_model_summary.json`; generated reports remain ignored by Git.
+
+**This remains exploratory because the supplied holdout was already inspected during model development.** The intervals quantify row-sampling variability, not all causal or model uncertainty.
 
 ## Quickstart
 
@@ -49,7 +70,7 @@ pytest
 ruff check src tests scripts streamlit_app
 ```
 
-`requirements.txt`, `requirements-dev.txt`, and `requirements-training.txt` provide alternative installation entry points. `requirements-lock.txt` records the exact versions used for the synthetic test run. Evaluating existing predictions does not require the heavy training stack.
+`requirements.txt`, `requirements-dev.txt`, and `requirements-training.txt` provide alternative installation entry points. `requirements-lock.txt` records the exact versions used for the local test and evaluation runs. Evaluating existing predictions does not require the heavy training stack.
 
 ### 2. Run a synthetic end-to-end demo
 
@@ -100,7 +121,7 @@ If these values are missing, the pipeline reports incremental outcomes and leave
 3. Compare every model on validation and select by Qini, then AUUC, then model name for deterministic ties.
 4. Report all models on the final partition and flag the validation-selected model.
 5. Bootstrap rows on the final partition for the selected model and report percentile intervals.
-6. Save deciles, policy curves, strict-JSON metadata, input hashes, software versions, and figures.
+6. Save deciles, policy curves, strict-JSON metadata, input hashes, software versions, and figures. Preserve validation-then-evaluation split order in the combined Parquet so tied-score top-k and decile results reproduce on read-back.
 
 **Limitation:** the original holdout was already inspected in notebooks 03–06. The new split is exploratory, not a pristine confirmatory test. A fresh end-to-end holdout or external/prospective validation is required for confirmation.
 
@@ -128,7 +149,11 @@ selected_model_deciles.csv
 curves.csv
 policy_curve.csv
 policy_summary.csv
+business_policy_summary.csv
+business_policy_curve.csv
+business_run_metadata.json
 evaluation_predictions.parquet
+input_validation.json
 run_metadata.json
 summary.md
 figures/
@@ -176,16 +201,15 @@ The original experiments remain useful, but several interpretations should not b
 
 See the methodology review for exact details and saved-output examples.
 
-## Resume wording while real evaluation is pending
+## Resume wording with exploratory real results
 
-**Criteo Uplift Modeling — Causal Machine Learning _(In Progress)_**
+**Criteo Uplift Modeling — Causal Machine Learning _(Exploratory Evaluation Complete; ROI and Confirmatory Validation Pending)_**
 `Python · Pandas · XGBoost · CausalML · EconML · PyTorch · Streamlit`
 
 - Created a 2.10M-row sample from Criteo's approximately 13.98M-row advertising dataset and implemented experiments with an XGBoost baseline and eight uplift models.
 - Built a tested evaluation pipeline with row-alignment checks, validation-based model selection, Qini/AUUC, deciles, bootstrap intervals, and configurable targeting-policy analysis.
-- Real-data model comparison and ROI conclusions are pending execution with the original Kaggle artifacts.
-
-After a successful real run, replace the final bullet with the actual validation design, selected model, metrics, baseline, and interval—not an unsupported ROI claim.
+- Evaluated four aligned prediction artifacts on 629,082 rows. The validation-selected XGBoost conversion-probability ranking achieved final-partition normalized Qini **0.1735** (95% row-bootstrap interval **0.0905–0.2652**) and observed uplift **+0.7669 pp** at top 10%.
+- Results are exploratory because the original holdout was inspected during development. Do not claim realized ROI, production deployment, reliable persuadable/do-not-disturb segments, or full 13.9M-row training without additional evidence and business assumptions.
 
 ## Tech stack
 

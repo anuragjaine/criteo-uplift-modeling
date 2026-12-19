@@ -18,6 +18,8 @@ The four original artifacts do not contain a shared user identifier. The loader 
 
 Row-order alignment is an assumption, not proof of user-level identity. A future training pipeline should save a stable `row_id` with every prediction artifact.
 
+In the latest local run, the original baseline failed this check and was rejected. The corrected baseline from `results (4).zip` matched all three other artifacts exactly on treatment and outcome across 629,082 rows. Its train/test indices were also verified as unique, disjoint, and covering all 2,096,938 sampled rows. This resolves the observed split mismatch but does not turn row-order equality into proof of user identity.
+
 ## 3. Ranking metrics
 
 For a model score sorted from highest to lowest, define at top-k:
@@ -77,6 +79,8 @@ The implementation is tested against `scipy`/scikit-learn area calculations and 
 
 Bootstrap intervals quantify row-sampling variability conditional on the supplied predictions. They do not capture all model, identification, or deployment uncertainty. Increasing bootstrap replicates improves Monte Carlo stability but does not fix a biased design.
 
+**Tied-score reproducibility:** ranking uses a stable sort, so row order within tied scores can change top-k counts and decile membership. `evaluation_predictions.parquet` therefore stores validation-split order followed by evaluation-split order. Do not sort or shuffle that artifact before read-back analysis in Notebook 08 or Streamlit. A regression test with heavily tied scores verifies that saved metrics, deciles, and policy estimates reproduce exactly.
+
 ## 5. Targeting-policy and ROI formulas
 
 For a selected top-k policy:
@@ -115,4 +119,4 @@ This estimates treating all selected users versus treating none of them. A budge
 
 ## 8. Resume-safe claims
 
-Until real evaluation outputs exist, describe the work as **implemented experiments / in progress**. Do not claim improved ROI, production deployment, reliable customer-segment identification, or full-data training. After running Notebook 07, report only reproducible metrics and identify the dataset sample, validation design, and baseline precisely.
+A real but **exploratory** evaluation has now been run on the corrected, aligned 629,082-row artifact set. Describe it as exploratory real-data evaluation, identify the validation design and correlational XGBoost baseline precisely, and report the saved intervals alongside point estimates. Do not claim improved or realized ROI, production deployment, reliable customer-segment identification, confirmatory causal proof, or full-data training. Monetary ROI still requires genuine cost/value assumptions, and confirmation requires a fresh untouched holdout or prospective experiment.
