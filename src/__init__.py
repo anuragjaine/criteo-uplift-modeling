@@ -1,6 +1,7 @@
-"""
-Criteo Uplift Modeling - Source Code Package
-"""
+"""Compatibility namespace. Import from :mod:`criteo_uplift` in new code."""
 
-__version__ = "0.1.0"
+from criteo_uplift import BusinessConfig, EvaluationConfig, __version__
+
 __author__ = "Anurag Jain"
+
+__all__ = ["BusinessConfig", "EvaluationConfig", "__version__"]

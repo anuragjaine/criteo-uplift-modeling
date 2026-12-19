@@ -269,3 +269,15 @@ Thumbs.db
 # Reports (keep figures, ignore drafts)
 reports/drafts/
 *.log
+
+# Local prediction artifacts, archives, and generated evaluation outputs
+data/predictions/
+data/processed/
+data/demo/
+reports/generated/
+reports/demo/
+google_drive/
+*.zip
+
+# Curated small ROI scenario table; raw and generated CSV files remain ignored
+!docs/illustrative-roi-scenarios.csv

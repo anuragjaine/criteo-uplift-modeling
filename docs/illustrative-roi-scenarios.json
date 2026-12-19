@@ -1,0 +1,84 @@
+{
+  "status": "illustrative_assumptions_not_user_verified_actuals",
+  "warning": "These INR values are research-informed planning assumptions chosen for scenario analysis, not measured Criteo economics, user-verified inputs, or realized campaign ROI.",
+  "model": "xgboost_classifier",
+  "rows_evaluation": 314541,
+  "planning_fx_inr_per_usd": 90.0,
+  "fx_note": "Rounded planning conversion only; not a current market quote.",
+  "budget_note": "The INR 100,000 cap is an arbitrary common scenario input, not a research benchmark.",
+  "scenarios": [
+    {
+      "scenario": "conservative",
+      "cost_per_target": 4.8,
+      "value_per_incremental_conversion": 300.0,
+      "cpm_inr": 240.0,
+      "impressions_per_target": 20,
+      "aov_inr": 3000.0,
+      "contribution_margin": 0.1,
+      "currency": "INR",
+      "budget": 100000.0,
+      "bootstrap_successful": 100,
+      "bootstrap_random_state": 44,
+      "break_even_uplift_pp": 1.6
+    },
+    {
+      "scenario": "base",
+      "cost_per_target": 1.8,
+      "value_per_incremental_conversion": 600.0,
+      "cpm_inr": 180.0,
+      "impressions_per_target": 10,
+      "aov_inr": 3000.0,
+      "contribution_margin": 0.2,
+      "currency": "INR",
+      "budget": 100000.0,
+      "bootstrap_successful": 100,
+      "bootstrap_random_state": 44,
+      "break_even_uplift_pp": 0.3
+    },
+    {
+      "scenario": "optimistic",
+      "cost_per_target": 0.6,
+      "value_per_incremental_conversion": 900.0,
+      "cpm_inr": 120.0,
+      "impressions_per_target": 5,
+      "aov_inr": 3000.0,
+      "contribution_margin": 0.3,
+      "currency": "INR",
+      "budget": 100000.0,
+      "bootstrap_successful": 100,
+      "bootstrap_random_state": 44,
+      "break_even_uplift_pp": 0.06666666666666667
+    }
+  ],
+  "sources": [
+    {
+      "name": "Nico Digital — Facebook Ads Cost in India (2026)",
+      "url": "https://www.nicodigital.com/performance-marketing/meta-ads-cost-in-india-cpm-cpc-benchmarks/",
+      "use": "Directional CPM planning bands; ecommerce/D2C INR 120-240 per 1,000 impressions."
+    },
+    {
+      "name": "Superads — Facebook Ads CPM Benchmarks in India",
+      "url": "https://www.superads.ai/facebook-ads-costs/cpm-cost-per-mille/india",
+      "use": "Directional volatility context from over USD 3B in anonymized ad spend."
+    },
+    {
+      "name": "MediaNews4U — Admitad India online shopping analysis",
+      "url": "https://www.medianews4u.com/indias-online-shopping-market-sees-16-growth-in-orders-and-18-rise-in-gmv-in-first-five-months-of-2026-admitad/",
+      "use": "AOV increased from USD 32 to USD 35 across more than 3 million orders; rounded to INR 3,000 using planning FX."
+    },
+    {
+      "name": "Nykaa — Investor Presentation, quarter and full year ended March 31, 2026",
+      "url": "https://www.nykaa.com/media/wysiwyg/uiTools/2026-5/Investor-Presentation-Q4-2026.pdf",
+      "use": "Official context only: FY26 consolidated gross margin 45.1%, contribution margin 20.2%, and EBITDA margin 7.5%. Reported contribution margin is not used as a pre-ad margin because the cost stack includes fulfillment and selling/marketing lines."
+    }
+  ],
+  "cpm_proxy_note": "The CPM sources are Facebook/Meta planning benchmarks, not Criteo auction quotes. Impressions per targeted user are assumed; CPM alone cannot determine cost per user.",
+  "value_basis_note": "Value equals an assumed order-value proxy times an assumed contribution margin before this incremental campaign ad cost but after order-variable non-ad costs. It is not revenue or ROAS.",
+  "aov_note": "The Admitad AOV is a broad online-shopping GMV-based benchmark, not this dataset's net revenue per order. Applying a margin directly to it is a simplifying assumption.",
+  "margin_note": "Nykaa FY26 reported consolidated contribution margin of 20.2%, but its presentation cost stack includes fulfillment and selling/marketing lines. It is contextual only and is not used as the pre-campaign margin; subtracting campaign cost from an after-marketing margin could double-count marketing.",
+  "limitations": [
+    "Exploratory holdout estimates only; the holdout has already been inspected and XGBoost is a correlational conversion-probability ranking, not a causal uplift model.",
+    "Bootstrap intervals resample rows and quantify only this resampling uncertainty; they do not include uncertainty in CPM, impressions per user, AOV, margin, FX, or budget.",
+    "No claim of realized profitability, deployment readiness, or confirmation on an untouched holdout/prospective experiment."
+  ]
+}

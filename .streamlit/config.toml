@@ -1,0 +1,11 @@
+[server]
+address = "0.0.0.0"
+port = 8501
+headless = true
+# The sandbox preview proxies browser traffic from an e2b.app origin.
+enableCORS = false
+enableXsrfProtection = false
+allowedHosts = ["*.e2b.app", "localhost", "127.0.0.1"]
+
+[browser]
+gatherUsageStats = false
