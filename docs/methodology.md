@@ -79,7 +79,7 @@ The implementation is tested against `scipy`/scikit-learn area calculations and 
 
 Bootstrap intervals quantify row-sampling variability conditional on the supplied predictions. They do not capture all model, identification, or deployment uncertainty. Increasing bootstrap replicates improves Monte Carlo stability but does not fix a biased design.
 
-**Tied-score reproducibility:** ranking uses a stable sort, so row order within tied scores can change top-k counts and decile membership. `evaluation_predictions.parquet` therefore stores validation-split order followed by evaluation-split order. Do not sort or shuffle that artifact before read-back analysis in Notebook 08 or Streamlit. A regression test with heavily tied scores verifies that saved metrics, deciles, and policy estimates reproduce exactly.
+**Tied-score reproducibility:** ranking uses a stable sort, so row order within tied scores can change top-k counts and decile membership. `evaluation_predictions.parquet` therefore stores validation-split order followed by evaluation-split order. Do not sort or shuffle that artifact before read-back analysis in Notebook 08 or Streamlit. A regression test with heavily tied scores verifies that saved metrics, deciles, and policy estimates reproduce exactly. Notebook 08 uses the same bootstrap seed as Notebook 07 (`random_state + 2`), so unchanged business assumptions reproduce both point estimates and intervals.
 
 ## 5. Targeting-policy and ROI formulas
 

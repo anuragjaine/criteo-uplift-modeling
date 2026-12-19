@@ -138,15 +138,9 @@ def test_saved_split_order_reproduces_tied_score_results(prediction_files, tmp_p
         )
 
     business = run_business_analysis(replace(config, bootstrap_samples=2))
-    point_columns = [
-        "requested_fraction",
-        "targeted_users",
-        "uplift_pp",
-        "incremental_conversions",
-    ]
     pd.testing.assert_frame_equal(
-        business.policy_summary[point_columns].reset_index(drop=True),
-        result.policy_summary[point_columns].reset_index(drop=True),
+        business.policy_summary.reset_index(drop=True),
+        result.policy_summary.reset_index(drop=True),
         check_dtype=False,
         rtol=1e-12,
         atol=1e-12,

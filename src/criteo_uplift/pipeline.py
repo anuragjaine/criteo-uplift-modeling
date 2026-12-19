@@ -315,6 +315,7 @@ def run_evaluation(config: EvaluationConfig) -> EvaluationResult:
             "successful": bootstrap_successful,
             "skipped": bootstrap_skipped,
             "confidence_level": config.confidence_level,
+            "random_state": config.random_state + 2,
             "unit": "rows sampled with replacement on the final evaluation partition",
         },
         "metric_definitions": METRIC_DEFINITIONS,
@@ -388,7 +389,9 @@ def run_business_analysis(
         config.top_fractions,
         config.business,
         config.bootstrap_samples,
-        config.random_state + 3,
+        # Match run_evaluation so unchanged assumptions reproduce both point
+        # estimates and intervals from the saved combined artifact.
+        config.random_state + 2,
     )
     summary = _policy_intervals(summary, samples, config.confidence_level)
 
@@ -410,6 +413,7 @@ def run_business_analysis(
         ),
         "bootstrap_requested": config.bootstrap_samples,
         "bootstrap_successful": successful,
+        "bootstrap_random_state": config.random_state + 2,
         "confidence_level": config.confidence_level,
         "software": _software_versions(),
     }
