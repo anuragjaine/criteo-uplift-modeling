@@ -1,5 +1,7 @@
 # Illustrative Criteo ROI scenarios — assumptions, not measured business results
 
+[← Project README](../README.md) · [Methodology](methodology.md) · [Kaggle runbook](kaggle-runbook.md) · [Artifact guide](../reports/README.md)
+
 > **Warning:** These are research-informed planning assumptions chosen for scenario analysis. They are **not user-verified business inputs, measured Criteo economics, or realized campaign ROI**. The underlying holdout was already inspected, so all results remain exploratory.
 
 ## Research basis and chosen assumptions
@@ -67,7 +69,7 @@ Results use the validation-selected `xgboost_classifier` score on the **314,541-
 
 ## Provenance and downloadable files
 
-These scenarios derive from the [final exploratory evaluation report ZIP](https://drive.google.com/file/d/1iP_1RJaJPqz2FvL0SS1WhS9PZcAlpcbt/view?usp=drivesdk), whose verified SHA256 is `5be69f0b54866783e35b715d88b858cd55fee435b165c45e0ab116f89ad7bcd1`. The ZIP contains the evaluation metadata and input hashes. This GitHub publication adds only the small ROI report and scenario tables; it does not add prediction Parquet files, retrain models, or represent a fresh confirmatory run.
+These scenarios derive from the [final exploratory evaluation report ZIP](https://drive.google.com/file/d/1iP_1RJaJPqz2FvL0SS1WhS9PZcAlpcbt/view?usp=drivesdk), whose verified SHA256 is `5be69f0b54866783e35b715d88b858cd55fee435b165c45e0ab116f89ad7bcd1`. The ZIP contains the evaluation metadata and input hashes. See the [root README](../README.md#3-verified-exploratory-real-data-evaluation) for the complete model comparison and selected-model intervals. This GitHub publication adds only the small ROI report and scenario tables; it does not add prediction Parquet files, retrain models, or represent a fresh confirmatory run.
 
 - [Machine-readable assumptions and sources (JSON)](illustrative-roi-scenarios.json)
 - [Full point estimates and intervals (CSV)](illustrative-roi-scenarios.csv)

@@ -4,6 +4,8 @@
 
 Notebooks 02–06 contain executed experimental outputs, but the original holdout was inspected during model development and comparison. The new pipeline splits the supplied predictions into validation and final-evaluation partitions to make model selection explicit. This is useful **exploratory** analysis; it does not recreate an untouched confirmatory holdout.
 
+The corrected four-file set has completed an exploratory evaluation on **629,082 rows**, with 314,541 validation and 314,541 final-evaluation rows. Validation Qini selected `xgboost_classifier`; this is a correlational conversion-probability ranking, not a causal uplift estimate. The [final report ZIP](https://drive.google.com/file/d/1iP_1RJaJPqz2FvL0SS1WhS9PZcAlpcbt/view?usp=drivesdk) and the [root README](../README.md#3-verified-exploratory-real-data-evaluation) contain the verified metrics, intervals, hashes, and artifact details.
+
 A confirmatory analysis requires a fresh end-to-end split created before model tuning, with preprocessing fitted only on training data, hyperparameters selected on validation data, and the final holdout evaluated once. An external validation sample or a prospective A/B test would provide stronger evidence.
 
 ## 2. Input alignment
@@ -18,7 +20,7 @@ The four original artifacts do not contain a shared user identifier. The loader 
 
 Row-order alignment is an assumption, not proof of user-level identity. A future training pipeline should save a stable `row_id` with every prediction artifact.
 
-In the latest local run, the original baseline failed this check and was rejected. The corrected baseline from `results (4).zip` matched all three other artifacts exactly on treatment and outcome across 629,082 rows. Its train/test indices were also verified as unique, disjoint, and covering all 2,096,938 sampled rows. This resolves the observed split mismatch but does not turn row-order equality into proof of user identity.
+In the verified run, the original baseline failed this check and was rejected. The corrected baseline from `results (4).zip` matched all three other artifacts exactly on treatment and outcome across 629,082 rows. Its train/test indices were also verified as unique, disjoint, and covering all 2,096,938 sampled rows. The supplied joint treatment/outcome counts are `(0,0)=94,179`, `(0,1)=183`, `(1,0)=533,068`, and `(1,1)=1,652`. This resolves the observed split mismatch but does not turn row-order equality into proof of user identity. Full archive and prediction-file SHA256 hashes are recorded in the [root README](../README.md#31-input-validation-and-split-integrity) and the report's `run_metadata.json`.
 
 ## 3. Ranking metrics
 
@@ -95,6 +97,8 @@ ROI                      = net incremental value / ad cost
 
 This estimates treating all selected users versus treating none of them. A budget caps `k` at `floor(budget / cost_per_target)`. Monetary fields remain blank when assumptions are missing. All monetary outputs are scenario calculations, not realized campaign results.
 
+The [published illustrative INR scenarios](illustrative-roi-scenarios.md) are a separate, explicitly assumption-driven analysis. They do not change the pipeline's null defaults or constitute verified business inputs. Their base-case intervals cross zero, and their economic-assumption uncertainty is not included in the row-bootstrap intervals.
+
 ## 6. Causal assumptions to verify
 
 - **Treatment assignment:** document whether assignment was randomized and how the 85/15 split arose.
@@ -117,6 +121,8 @@ This estimates treating all selected users versus treating none of them. A budge
 9. **Environment documentation must match execution.** Saved outputs and the original README/requirements differ in package versions and GPU descriptions (for example, T4 output versus P100 documentation). Record the actual environment in `run_metadata.json`.
 10. **No saved error output is not reproducibility.** Hard-coded Kaggle paths, notebook-installed packages, and absent artifacts prevent a clean local rerun. The new CLI, configuration, file hashes, and software metadata address this for evaluation.
 
-## 8. Resume-safe claims
+## 8. Resume-safe claims and current artifact status
 
-A real but **exploratory** evaluation has now been run on the corrected, aligned 629,082-row artifact set. Describe it as exploratory real-data evaluation, identify the validation design and correlational XGBoost baseline precisely, and report the saved intervals alongside point estimates. Do not claim improved or realized ROI, production deployment, reliable customer-segment identification, confirmatory causal proof, or full-data training. Monetary ROI still requires genuine cost/value assumptions, and confirmation requires a fresh untouched holdout or prospective experiment.
+A real but **exploratory** evaluation has been run on the corrected, aligned 629,082-row artifact set. Describe it as exploratory real-data evaluation, identify the validation design and correlational XGBoost baseline precisely, and report the saved intervals alongside point estimates. The [root README](../README.md) contains the complete model table and [resume-ready wording](../README.md#11-resume-ready-project-wording).
+
+[Illustrative INR ROI scenarios](illustrative-roi-scenarios.md) are now published with explicit cost, conversion-value, currency, and budget assumptions. They may be described only as planning scenarios: the base-case point estimates are positive but their intervals cross zero. Actual monetary ROI still requires genuine business inputs. Do not claim improved or realized ROI, production deployment, reliable customer-segment identification, confirmatory causal proof, or full-data training. Confirmation requires a fresh untouched holdout, fresh end-to-end run, external sample, or prospective experiment.
