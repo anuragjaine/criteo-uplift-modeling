@@ -278,3 +278,6 @@ reports/generated/
 reports/demo/
 google_drive/
 *.zip
+
+# Curated small ROI scenario table; raw and generated CSV files remain ignored
+!docs/illustrative-roi-scenarios.csv

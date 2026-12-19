@@ -9,7 +9,7 @@
 [![Status](https://img.shields.io/badge/Status-Exploratory%20real--data%20run-yellow.svg)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-> **Current status:** notebooks 01–06 contain original modeling experiments. A corrected four-file artifact set has passed row-alignment validation and completed an **exploratory real-data run on 629,082 rows**. The evaluation package, Notebooks 07–08, tests, and Streamlit policy simulator are implemented. Generated outputs are in the Git-ignored `reports/generated/` directory. Monetary ROI awaits real business assumptions, and confirmatory validation on a fresh holdout remains pending.
+> **Current status:** notebooks 01–06 contain original modeling experiments. A corrected four-file artifact set has passed row-alignment validation and completed an **exploratory real-data run on 629,082 rows**. The evaluation package, Notebooks 07–08, tests, and Streamlit policy simulator are implemented. Generated evaluation outputs remain in the Git-ignored `reports/generated/` directory. [Illustrative INR ROI scenarios](docs/illustrative-roi-scenarios.md) are now published with explicit assumptions; they are not measured business economics or realized ROI. Actual business ROI and confirmatory validation on a fresh holdout remain pending.
 
 ## Project question
 
@@ -28,12 +28,13 @@ The original analysis uses Criteo's anonymized uplift dataset and a saved sample
 | Validation/final holdout split and validation-based model selection | Implemented and tested |
 | Qini, normalized AUUC, raw areas, uplift@10%/20%, deciles | Implemented; cross-checked against `scikit-uplift` |
 | Selected-model row-bootstrap intervals | Implemented; 100/100 real-data replicates succeeded |
-| Optional cost/value/budget policy simulation | Implemented and tested; no assumptions are invented |
+| Optional cost/value/budget policy simulation | Implemented and tested; real business inputs remain user-controlled |
 | Notebook 07 evaluation and Notebook 08 business scenarios | Implemented; exploratory real-data outputs generated locally |
+| Illustrative INR ROI scenarios | [Published with explicit research-informed assumptions](docs/illustrative-roi-scenarios.md); not actual business results |
 | Reusable `src/criteo_uplift` package, CLI, configuration, file hashes | Implemented |
 | Streamlit targeting-policy dashboard | Implemented; synthetic demo and real generated-file rendering verified |
 | Real Criteo Qini/AUUC/uplift results | **Exploratory run complete**; see the latest local results below |
-| Real monetary ROI | **Pending** cost, conversion value, currency, and optional budget |
+| Real monetary ROI | **Not established**; actual cost, conversion value, currency, and budget remain unverified |
 | Live scoring of new users in Streamlit | Not implemented; the app evaluates saved holdout predictions |
 
 ## Latest local real-data run
@@ -53,6 +54,8 @@ The corrected baseline from `results (4).zip` matches the meta-learner, EconML, 
 | Uplift at top 20% | +0.4756 pp | [+0.2505, +0.6915] pp |
 
 The corresponding estimated incremental conversions are **241.23** at top 10% and **299.21** at top 20%. These are observed holdout policy estimates, not realized campaign results. Full tables, curves, deciles, input hashes, and intervals are in `reports/generated/summary.md` and `reports/generated/selected_model_summary.json`; generated reports remain ignored by Git.
+
+For explicitly assumed INR cost, conversion value, and budget scenarios with net-ROI formulas and intervals, see **[Illustrative ROI scenarios](docs/illustrative-roi-scenarios.md)**. These are planning calculations, not observed monetization.
 
 **This remains exploratory because the supplied holdout was already inspected during model development.** The intervals quantify row-sampling variability, not all causal or model uncertainty.
 
@@ -159,7 +162,7 @@ summary.md
 figures/
 ```
 
-Generated reports and local prediction artifacts are ignored by Git.
+Generated reports and local prediction artifacts are ignored by Git. The curated [illustrative ROI report](docs/illustrative-roi-scenarios.md) and its small scenario tables are tracked separately under `docs/`.
 
 ## Repository structure
 
@@ -168,7 +171,8 @@ criteo-uplift-modeling/
 ├── configs/                 # Local and Kaggle YAML configuration
 ├── docs/
 │   ├── methodology.md       # Metrics, assumptions, and review of notebooks 02–06
-│   └── kaggle-runbook.md    # Real-data execution instructions
+│   ├── kaggle-runbook.md    # Real-data execution instructions
+│   └── illustrative-roi-scenarios.md  # Assumption-labeled INR planning scenarios
 ├── notebooks/
 │   ├── 01–06                # Original experimental notebooks
 │   ├── 07-evaluation-qini-auuc.ipynb
@@ -203,7 +207,7 @@ See the methodology review for exact details and saved-output examples.
 
 ## Resume wording with exploratory real results
 
-**Criteo Uplift Modeling — Causal Machine Learning _(Exploratory Evaluation Complete; ROI and Confirmatory Validation Pending)_**
+**Criteo Uplift Modeling — Causal Machine Learning _(Exploratory Evaluation Complete; Illustrative ROI Published; Confirmatory Validation Pending)_**
 `Python · Pandas · XGBoost · CausalML · EconML · PyTorch · Streamlit`
 
 - Created a 2.10M-row sample from Criteo's approximately 13.98M-row advertising dataset and implemented experiments with an XGBoost baseline and eight uplift models.
